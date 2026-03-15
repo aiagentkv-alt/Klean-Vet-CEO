@@ -1,0 +1,12 @@
+{
+  "name": "klean-vet-ceo-tool",
+  "version": "1.0.0",
+  "description": "Klean-Vet CEO Intelligence Tool",
+  "main": "scripts/resumen_kv05.js",
+  "dependencies": {
+    "docx": "^8.5.0"
+  },
+  "scripts": {
+    "report:kv05": "node scripts/resumen_kv05.js"
+  }
+}

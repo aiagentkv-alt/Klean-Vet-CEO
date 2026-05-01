@@ -20,6 +20,7 @@ Sistema de Inteligencia de Ventas y Herramienta CEO para monitoreo de campañas 
 - **KV-00 al KV-04**: Infraestructura (Supabase, Callbell, n8n webhook basico, Looker Studio), Charlie (OpenClaw) y métricas de ventas.
 - **KV-05**: Informes de Inteligencia META Ads (Scripts en Node.js y Python).
 - **KV-06**: Alertas automatizadas en Notion (En desarrollo).
+- **KV-07**: Departamento Legal — gestión de contratos, casos y compliance en Notion, con acceso desde celular (ver `docs/KV07_Departamento_Legal.md`).
 
 ## Configuración
 

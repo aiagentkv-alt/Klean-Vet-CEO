@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LlantaPro — Mockup App Móvil</title>
+<style>
+  /* ============ Reset / base ============ */
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --navy: #12263f;        /* base técnico / confianza */
+    --navy-2: #1d3a5f;
+    --ink: #22303f;
+    --muted: #6b7a8c;
+    --bg: #f2f5f8;
+    --card: #ffffff;
+    --line: #e3e9ef;
+    --accent: #ff7a1a;      /* naranja CTA */
+    --accent-dark: #e56607;
+    --ok: #1f9d55;
+    --warn: #e8a800;
+    --bad: #d64541;
+    --wa: #25d366;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(18, 38, 63, .08);
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #0d1b2e;
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+  }
+
+  /* ============ Marco de teléfono (solo se ve en escritorio) ============ */
+  .phone {
+    width: 390px; height: 844px;
+    background: var(--bg);
+    border-radius: 40px;
+    box-shadow: 0 0 0 12px #06101f, 0 30px 80px rgba(0,0,0,.55);
+    overflow: hidden;
+    position: relative;
+    display: flex; flex-direction: column;
+  }
+  @media (max-width: 480px), (max-height: 900px) {
+    body { background: var(--bg); }
+    .phone { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
+  }
+
+  /* ============ Barra de estado simulada ============ */
+  .statusbar {
+    background: var(--navy);
+    color: #fff;
+    font-size: 12px;
+    padding: 10px 20px 6px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-shrink: 0;
+  }
+  .statusbar .icons { letter-spacing: 2px; }
+
+  /* ============ Notificación push simulada ============ */
+  .push {
+    position: absolute; top: 8px; left: 10px; right: 10px;
+    background: rgba(20, 32, 50, .96);
+    color: #fff;
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex; gap: 10px; align-items: flex-start;
+    box-shadow: 0 12px 30px rgba(0,0,0,.4);
+    z-index: 60;
+    transform: translateY(-130%);
+    transition: transform .45s cubic-bezier(.2,.9,.3,1.1);
+    cursor: pointer;
+  }
+  .push.show { transform: translateY(0); }
+  .push .app-ic {
+    width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .push b { font-size: 13px; display: block; }
+  .push p { font-size: 12.5px; color: #cfd8e3; line-height: 1.35; margin-top: 2px; }
+  .push .when { font-size: 11px; color: #8fa0b5; margin-left: auto; flex-shrink: 0; }
+
+  /* ============ Contenido / pantallas ============ */
+  .screens { flex: 1; overflow: hidden; position: relative; }
+  .screen {
+    position: absolute; inset: 0;
+    overflow-y: auto;
+    padding-bottom: 96px;         /* espacio para tab bar + FAB */
+    display: none;
+    scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active { display: block; animation: fadeIn .22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Encabezado azul de cada pantalla */
+  .hero {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #fff;
+    padding: 18px 20px 24px;
+    border-radius: 0 0 24px 24px;
+  }
+  .hero .row { display: flex; align-items: center; justify-content: space-between; }
+  .hero h1 { font-size: 21px; font-weight: 700; }
+  .hero .sub { color: #b7c4d4; font-size: 13px; margin-top: 3px; }
+  .hero .bell {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,.12);
+    display: flex; align-items: center; justify-content: center;
+    border: none; cursor: pointer; position: relative;
+  }
+  .hero .bell .dot {
+    position: absolute; top: 8px; right: 9px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--navy);
+  }
+  .back-btn {
+    background: rgba(255,255,255,.12); border: none; color: #fff;
+    width: 34px; height: 34px; border-radius: 50%;
+    font-size: 17px; cursor: pointer; margin-right: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  .content { padding: 16px 16px 0; }
+  .section-title {
+    font-size: 13px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .06em;
+    margin: 18px 2px 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .section-title a { color: var(--accent-dark); font-size: 12px; text-decoration: none; font-weight: 600; text-transform: none; letter-spacing: 0; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  /* ============ Botones ============ */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: none; border-radius: 12px; cursor: pointer;
+    font-size: 14.5px; font-weight: 700;
+    padding: 12px 18px;
+    transition: transform .08s ease;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-ghost { background: #eef2f6; color: var(--navy); }
+  .btn-wa { background: var(--wa); color: #fff; width: 100%; }
+  .btn-block { width: 100%; }
+  .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 10px; }
+
+  /* ============ HOME ============ */
+  .maint-card {
+    margin: -14px 16px 0;           /* solapa el hero */
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(18,38,63,.14);
+    padding: 16px;
+    position: relative; z-index: 2;
+  }
+  .maint-card .tag {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    background: #fff3e8; color: var(--accent-dark);
+    padding: 3px 9px; border-radius: 20px; margin-bottom: 8px;
+  }
+  .maint-card h3 { font-size: 16.5px; margin-bottom: 4px; }
+  .maint-card p { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+  .maint-card .actions { display: flex; gap: 10px; margin-top: 14px; }
+
+  .quick-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  .quick {
+    background: #fff; border: none; border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 13px 4px 11px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    font-size: 11.5px; font-weight: 600; color: var(--ink);
+    font-family: inherit;
+  }
+  .quick .ic {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: #eaf1f8;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .promo-banner {
+    background: linear-gradient(120deg, var(--accent) 0%, #ff9a3d 100%);
+    border-radius: var(--radius);
+    color: #fff; padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 8px 20px rgba(255,122,26,.35);
+    margin-bottom: 12px;
+  }
+  .promo-banner .pct { font-size: 30px; font-weight: 800; line-height: 1; }
+  .promo-banner b { font-size: 14.5px; display: block; }
+  .promo-banner p { font-size: 12.5px; opacity: .92; margin-top: 2px; }
+  .promo-banner .chip {
+    margin-left: auto; flex-shrink: 0;
+    background: rgba(255,255,255,.22); border-radius: 10px;
+    font-size: 11px; font-weight: 700; padding: 6px 10px;
+    white-space: nowrap;
+  }
+
+  /* ============ VEHÍCULOS ============ */
+  .veh-item {
+    display: flex; align-items: center; gap: 14px;
+    background: #fff; border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 14px;
+    margin-bottom: 10px; cursor: pointer; border: none; width: 100%;
+    text-align: left; font-family: inherit;
+  }
+  .veh-item .thumb {
+    width: 54px; height: 54px; border-radius: 12px;
+    background: #eaf1f8; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .veh-item b { font-size: 15px; display: block; color: var(--ink); }
+  .veh-item .plate {
+    display: inline-block; margin-top: 4px;
+    background: #ffd93b; color: #1a1a1a;
+    border: 1.5px solid #1a1a1a; border-radius: 5px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 1px;
+    padding: 1px 7px;
+  }
+  .veh-item .meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .veh-item .chev { margin-left: auto; color: #b6c2ce; font-size: 20px; }
+
+  .semaforo { display: flex; gap: 4px; margin-top: 6px; }
+  .semaforo i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .s-ok { background: var(--ok); } .s-warn { background: var(--warn); } .s-bad { background: var(--bad); }
+
+  /* Detalle de vehículo */
+  .km-card { display: flex; align-items: center; justify-content: space-between; }
+  .km-card .big { font-size: 26px; font-weight: 800; color: var(--navy); }
+  .km-card .lbl { font-size: 12px; color: var(--muted); }
+  .km-input {
+    width: 130px; font-size: 22px; font-weight: 800; color: var(--navy);
+    border: 2px solid var(--accent); border-radius: 10px; padding: 4px 8px;
+    font-family: inherit;
+  }
+  .data-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 2px; border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .data-row:last-child { border-bottom: none; }
+  .data-row .ic {
+    width: 36px; height: 36px; border-radius: 10px; background: #eaf1f8;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .data-row .lbl { color: var(--muted); font-size: 12.5px; display: block; }
+  .data-row b { font-size: 14px; }
+  .data-row .state { margin-left: auto; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+  .st-ok { background: #e3f5ea; color: var(--ok); }
+  .st-warn { background: #fdf3d7; color: #a37a00; }
+  .st-bad { background: #fdeae9; color: var(--bad); }
+
+  .tires-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px;
+  }
+  .tire-box {
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .tire-box .light { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+  .tire-box b { font-size: 13px; display: block; }
+  .tire-box span { font-size: 11.5px; color: var(--muted); }
+
+  /* ============ RECORDATORIOS ============ */
+  .rem-item {
+    background: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 14px; margin-bottom: 10px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .rem-item.done { opacity: .55; }
+  .rem-item .ic {
+    width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ic-orange { background: #fff3e8; } .ic-blue { background: #eaf1f8; }
+  .ic-red { background: #fdeae9; } .ic-green { background: #e3f5ea; }
+  .rem-item b { font-size: 14.5px; display: block; }
+  .rem-item .desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .rem-item .date { font-size: 12px; font-weight: 700; color: var(--accent-dark); margin-top: 4px; display: inline-block; }
+  .rem-item .btns { display: flex; gap: 8px; margin-top: 10px; }
+  .hist-item {
+    display: flex; gap: 12px; align-items: center;
+    padding: 12px 2px; border-bottom: 1px solid var(--line); font-size: 13.5px;
+  }
+  .hist-item:last-child { border-bottom: none; }
+  .hist-item .check {
+    width: 30px; height: 30px; border-radius: 50%; background: #e3f5ea;
+    color: var(--ok); display: flex; align-items: center; justify-content: center;
+    font-weight: 800; flex-shrink: 0; font-size: 14px;
+  }
+  .hist-item .lbl { color: var(--muted); font-size: 11.5px; display: block; }
+  .hist-item .where { margin-left: auto; text-align: right; font-size: 11px; color: var(--muted); }
+
+  /* ============ COTIZADOR ============ */
+  .field { margin-bottom: 12px; }
+  .field label { font-size: 12.5px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 6px; }
+  .field select, .field input {
+    width: 100%; padding: 12px 14px; font-size: 14.5px;
+    border: 1.5px solid var(--line); border-radius: 12px;
+    background: #fff; color: var(--ink); font-family: inherit;
+    appearance: none; -webkit-appearance: none;
+  }
+  .field select:focus, .field input:focus { outline: none; border-color: var(--accent); }
+  .seg {
+    display: flex; background: #e8edf2; border-radius: 12px; padding: 4px; margin-bottom: 14px;
+  }
+  .seg button {
+    flex: 1; border: none; background: transparent; padding: 9px;
+    font-size: 13px; font-weight: 700; color: var(--muted);
+    border-radius: 9px; cursor: pointer; font-family: inherit;
+  }
+  .seg button.on { background: #fff; color: var(--navy); box-shadow: var(--shadow); }
+
+  .prod {
+    background: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 14px; margin-bottom: 10px; display: flex; gap: 12px;
+  }
+  .prod .img {
+    width: 62px; height: 62px; border-radius: 12px; background: #eaf1f8;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .prod b { font-size: 14.5px; display: block; }
+  .prod .spec { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .prod .prices { margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .prod .old { font-size: 12.5px; color: #9aa8b6; text-decoration: line-through; }
+  .prod .new { font-size: 16.5px; font-weight: 800; color: var(--navy); }
+  .badge-app {
+    background: var(--accent); color: #fff;
+    font-size: 10px; font-weight: 800; letter-spacing: .04em;
+    padding: 3px 8px; border-radius: 20px; text-transform: uppercase;
+  }
+  .empty-hint {
+    text-align: center; color: var(--muted); font-size: 13.5px;
+    padding: 26px 20px; line-height: 1.5;
+  }
+
+  /* ============ PERFIL ============ */
+  .profile-head { display: flex; align-items: center; gap: 14px; }
+  .avatar {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800; flex-shrink: 0;
+  }
+  .points-card {
+    background: linear-gradient(140deg, var(--navy) 0%, #2a4a75 100%);
+    color: #fff; border-radius: var(--radius); padding: 16px;
+    display: flex; align-items: center; gap: 14px; margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .points-card .num { font-size: 28px; font-weight: 800; }
+  .points-card .lbl { font-size: 12px; color: #b7c4d4; }
+  .points-card .btn { margin-left: auto; }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 14px; font-weight: 600;
+  }
+  .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch .track {
+    position: absolute; inset: 0; background: #cdd7e0; border-radius: 20px;
+    transition: .2s; cursor: pointer;
+  }
+  .switch .track::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 20px; height: 20px; background: #fff; border-radius: 50%;
+    transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  }
+  .switch input:checked + .track { background: var(--ok); }
+  .switch input:checked + .track::after { transform: translateX(20px); }
+  .biz-block { display: none; }
+  .biz-block.show { display: block; animation: fadeIn .25s ease; }
+  .cartera-bar { height: 8px; border-radius: 6px; background: #e8edf2; overflow: hidden; margin-top: 8px; }
+  .cartera-bar i { display: block; height: 100%; width: 38%; background: var(--warn); border-radius: 6px; }
+
+  /* ============ TAB BAR ============ */
+  .tabbar {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    display: flex;
+    padding: 6px 4px calc(10px + env(safe-area-inset-bottom));
+    z-index: 40;
+  }
+  .tab {
+    flex: 1; border: none; background: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 10.5px; font-weight: 600; color: #93a2b1;
+    padding: 4px 0; font-family: inherit;
+  }
+  .tab svg { width: 23px; height: 23px; }
+  .tab.active { color: var(--accent-dark); }
+
+  /* ============ FAB WhatsApp ============ */
+  .fab-wa {
+    position: absolute; right: 14px; bottom: 86px;
+    width: 54px; height: 54px; border-radius: 50%;
+    background: var(--wa); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 22px rgba(37,211,102,.45);
+    z-index: 45;
+  }
+
+  /* ============ Toast simple ============ */
+  .toast {
+    position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%) translateY(20px);
+    background: var(--navy); color: #fff;
+    font-size: 13px; font-weight: 600;
+    padding: 10px 18px; border-radius: 24px;
+    opacity: 0; pointer-events: none;
+    transition: all .3s ease; z-index: 70;
+    white-space: nowrap; max-width: 90%;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- Barra de estado simulada -->
+  <div class="statusbar">
+    <span>9:41</span>
+    <span style="font-weight:700;">LlantaPro</span>
+    <span class="icons">▂▄▆ ⏾ ▮</span>
+  </div>
+
+  <!-- Notificación push simulada -->
+  <div class="push" id="push" onclick="dismissPush(); go('recordatorios')">
+    <div class="app-ic">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6.2 6.2l2 2M15.8 15.8l2 2M6.2 17.8l2-2M15.8 8.2l2-2"/></svg>
+    </div>
+    <div>
+      <b>LlantaPro</b>
+      <p>Tu llanta delantera derecha necesita rotación pronto. Agenda tu cita en 2 toques. 🔧</p>
+    </div>
+    <span class="when">ahora</span>
+  </div>
+
+  <div class="screens">
+
+    <!-- ================================================== -->
+    <!-- 1. HOME / DASHBOARD -->
+    <!-- ================================================== -->
+    <section class="screen active" id="scr-home">
+      <div class="hero" style="padding-bottom:38px;">
+        <div class="row">
+          <div>
+            <h1>¡Hola, Carlos! 👋</h1>
+            <div class="sub">Bogotá · Punto más cercano: Av. Boyacá</div>
+          </div>
+          <button class="bell" onclick="showPush()" title="Notificaciones">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>
+            <span class="dot"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjeta destacada: próximo mantenimiento -->
+      <div class="maint-card">
+        <span class="tag">Tu próximo mantenimiento</span>
+        <h3>Rotación de llantas · Mazda 3</h3>
+        <p>Ya vas para 10.000 km desde tu última rotación 🔧 Te recomendamos hacerla antes del <b>25 de julio</b>.</p>
+        <div class="actions">
+          <button class="btn btn-accent btn-sm" onclick="toast('Cita agendada: sáb 19 jul, 9:00 a.m. ✔')">Agendar cita</button>
+          <button class="btn btn-ghost btn-sm" onclick="go('recordatorios')">Ver detalles</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="section-title">Accesos rápidos</div>
+        <div class="quick-grid">
+          <button class="quick" onclick="go('cotizador')">
+            <span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="2"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></svg></span>
+            Cotizar
+          </button>
+          <button class="quick" onclick="go('vehiculos')">
+            <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="2"><path d="M5 12l1.5-4.5A2 2 0 018.4 6h7.2a2 2 0 011.9 1.5L19 12M5 12h14M5 12a2 2 0 00-2 2v3h2m14-5a2 2 0 012 2v3h-2m-14 0v2h3v-2m11 0v2h-3v-2m3 0H8"/></svg></span>
+            Mis vehículos
+          </button>
+          <button class="quick" onclick="go('recordatorios')">
+            <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            Historial
+          </button>
+          <button class="quick" onclick="toast('Promo: 2x1 en alineación este mes 🎉')">
+            <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="2"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7s-2-5-5-4-1 4 5 4M12 7s2-5 5-4 1 4-5 4"/></svg></span>
+            Promociones
+          </button>
+        </div>
+
+        <div class="section-title">Solo por la app</div>
+        <div class="promo-banner" onclick="go('cotizador')">
+          <span class="pct">15%</span>
+          <div>
+            <b>Descuento exclusivo de la app</b>
+            <p>Aprovecha: 15% de descuento solo por la app este mes en llantas seleccionadas.</p>
+          </div>
+          <span class="chip">Cotizar →</span>
+        </div>
+
+        <div class="section-title">Tus vehículos</div>
+        <button class="veh-item" onclick="openVehiculo()">
+          <span class="thumb">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="1.8"><path d="M5 12l1.5-4.5A2 2 0 018.4 6h7.2a2 2 0 011.9 1.5L19 12M5 12h14M5 12a2 2 0 00-2 2v3h2m14-5a2 2 0 012 2v3h-2m-14 0v2h3v-2m11 0v2h-3v-2m3 0H8"/></svg>
+          </span>
+          <span>
+            <b>Mazda 3 Touring 2021</b>
+            <span class="plate">ABC 123</span>
+            <span class="semaforo"><i class="s-ok"></i><i class="s-ok"></i><i class="s-warn"></i><i class="s-ok"></i></span>
+          </span>
+          <span class="chev">›</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================== -->
+    <!-- 2. MIS VEHÍCULOS (lista) -->
+    <!-- ================================================== -->
+    <section class="screen" id="scr-vehiculos">
+      <div class="hero">
+        <div class="row">
+          <div>
+            <h1>Mis vehículos</h1>
+            <div class="sub">2 vehículos registrados</div>
+          </div>
+          <button class="bell" onclick="showPush()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg></button>
+        </div>
+      </div>
+
+      <div class="content">
+        <button class="veh-item" onclick="openVehiculo()">
+          <span class="thumb">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="1.8"><path d="M5 12l1.5-4.5A2 2 0 018.4 6h7.2a2 2 0 011.9 1.5L19 12M5 12h14M5 12a2 2 0 00-2 2v3h2m14-5a2 2 0 012 2v3h-2m-14 0v2h3v-2m11 0v2h-3v-2m3 0H8"/></svg>
+          </span>
+          <span>
+            <b>Mazda 3 Touring 2021</b>
+            <span class="plate">ABC 123</span>
+            <span class="meta">54.300 km · Llantas 205/60 R16</span>
+            <span class="semaforo"><i class="s-ok"></i><i class="s-ok"></i><i class="s-warn"></i><i class="s-ok"></i></span>
+          </span>
+          <span class="chev">›</span>
+        </button>
+
+        <button class="veh-item" onclick="toast('Mockup: detalle disponible para el Mazda 3')">
+          <span class="thumb">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="1.8"><path d="M3 17h2m14 0h2M5 17V9l2-4h8l4 6v6M5 17h14M8 5v4m5-4l3 4M3 9h4m8 0h6"/><circle cx="8" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+          </span>
+          <span>
+            <b>Renault Duster 2019</b>
+            <span class="plate">GHJ 456</span>
+            <span class="meta">88.150 km · Llantas 215/65 R16</span>
+            <span class="semaforo"><i class="s-ok"></i><i class="s-bad"></i><i class="s-ok"></i><i class="s-ok"></i></span>
+          </span>
+          <span class="chev">›</span>
+        </button>
+
+        <button class="btn btn-accent btn-block" style="margin-top:6px;" onclick="toast('Mockup: aquí abriría el formulario de registro')">
+          + Agregar vehículo
+        </button>
+
+        <p class="empty-hint">Registra tu vehículo y te recordamos la rotación, la técnico-mecánica y el SOAT. Sin enredos.</p>
+      </div>
+    </section>
+
+    <!-- ================================================== -->
+    <!-- 2b. DETALLE DE VEHÍCULO -->
+    <!-- ================================================== -->
+    <section class="screen" id="scr-vehiculo-detalle">
+      <div class="hero">
+        <div class="row">
+          <div style="display:flex;align-items:center;">
+            <button class="back-btn" onclick="go('vehiculos')">‹</button>
+            <div>
+              <h1>Mazda 3 Touring</h1>
+              <div class="sub">ABC 123 · 2021 · Llantas 205/60 R16</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="card km-card">
+          <div>
+            <span class="lbl">Kilometraje actual</span>
+            <div class="big" id="km-display">54.300 km</div>
+            <input type="number" class="km-input" id="km-input" value="54300" style="display:none;">
+          </div>
+          <button class="btn btn-ghost btn-sm" id="km-btn" onclick="toggleKm()">✏️ Actualizar</button>
+        </div>
+
+        <div class="card" style="padding:6px 16px;">
+          <div class="data-row">
+            <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>
+            <span><span class="lbl">Última rotación de llantas</span><b>10 de febrero de 2026 · 44.500 km</b></span>
+            <span class="state st-warn">Pronto</span>
+          </div>
+          <div class="data-row">
+            <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg></span>
+            <span><span class="lbl">Revisión técnico-mecánica</span><b>Vence el 26 de julio de 2026</b></span>
+            <span class="state st-warn">15 días</span>
+          </div>
+          <div class="data-row">
+            <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <span><span class="lbl">SOAT</span><b>Vigente hasta el 3 de noviembre de 2026</b></span>
+            <span class="state st-ok">Al día</span>
+          </div>
+        </div>
+
+        <div class="section-title">Estado de llantas</div>
+        <div class="card">
+          <div class="tires-grid">
+            <div class="tire-box">
+              <span class="light s-ok"></span>
+              <span><b>Delantera izquierda</b><span>Buen estado</span></span>
+            </div>
+            <div class="tire-box">
+              <span class="light s-warn"></span>
+              <span><b>Delantera derecha</b><span>Necesita rotación</span></span>
+            </div>
+            <div class="tire-box">
+              <span class="light s-ok"></span>
+              <span><b>Trasera izquierda</b><span>Buen estado</span></span>
+            </div>
+            <div class="tire-box">
+              <span class="light s-ok"></span>
+              <span><b>Trasera derecha</b><span>Buen estado</span></span>
+            </div>
+          </div>
+          <button class="btn btn-accent btn-block" style="margin-top:14px;" onclick="toast('Cita agendada: sáb 19 jul, 9:00 a.m. ✔')">Agendar rotación</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================== -->
+    <!-- 3. RECORDATORIOS / MANTENIMIENTO -->
+    <!-- ================================================== -->
+    <section class="screen" id="scr-recordatorios">
+      <div class="hero">
+        <div class="row">
+          <div>
+            <h1>Recordatorios</h1>
+            <div class="sub">Mazda 3 · ABC 123</div>
+          </div>
+          <button class="bell" onclick="showPush()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg></button>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="section-title">Próximos</div>
+
+        <div class="rem-item" id="rem-rotacion">
+          <span class="ic ic-orange">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e56607" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6.2 6.2l2 2M15.8 15.8l2 2"/></svg>
+          </span>
+          <div style="flex:1;">
+            <b>Rotación de llantas</b>
+            <p class="desc">Ya vas para 10.000 km desde tu última rotación 🔧</p>
+            <span class="date">Recomendada antes del 25 de julio</span>
+            <div class="btns">
+              <button class="btn btn-accent btn-sm" onclick="toast('Cita agendada: sáb 19 jul, 9:00 a.m. ✔')">Agendar</button>
+              <button class="btn btn-ghost btn-sm" onclick="markDone('rem-rotacion')">Marcar como hecho</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rem-item" id="rem-tecno">
+          <span class="ic ic-red">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d64541" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M12 13v3M12 18.5v.5"/></svg>
+          </span>
+          <div style="flex:1;">
+            <b>Revisión técnico-mecánica</b>
+            <p class="desc">Tu revisión técnico-mecánica vence en 15 días. Evita el comparendo.</p>
+            <span class="date">Vence el 26 de julio</span>
+            <div class="btns">
+              <button class="btn btn-accent btn-sm" onclick="toast('Te contactamos por WhatsApp para agendar el CDA aliado ✔')">Agendar</button>
+              <button class="btn btn-ghost btn-sm" onclick="markDone('rem-tecno')">Marcar como hecho</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rem-item" id="rem-soat">
+          <span class="ic ic-blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+          </span>
+          <div style="flex:1;">
+            <b>Renovación del SOAT</b>
+            <p class="desc">Tu SOAT vence el 3 de noviembre. Te avisamos con tiempo.</p>
+            <span class="date">3 de noviembre</span>
+            <div class="btns">
+              <button class="btn btn-ghost btn-sm" onclick="markDone('rem-soat')">Marcar como hecho</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rem-item" id="rem-presion">
+          <span class="ic ic-green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f9d55" stroke-width="2"><path d="M12 21a8 8 0 10-8-8"/><path d="M12 13l4-4"/><path d="M2 21h20"/></svg>
+          </span>
+          <div style="flex:1;">
+            <b>Presión de aire · temporada de lluvias</b>
+            <p class="desc">Con lluvia, revisa la presión cada 15 días. Llantas bien infladas frenan mejor.</p>
+            <span class="date">Próxima revisión: 20 de julio</span>
+            <div class="btns">
+              <button class="btn btn-ghost btn-sm" onclick="markDone('rem-presion')">Marcar como hecho</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">Historial <a onclick="toast('Mockup: historial completo')">Ver todo</a></div>
+        <div class="card" style="padding:6px 16px;" id="historial">
+          <div class="hist-item">
+            <span class="check">✓</span>
+            <span><span class="lbl">10 feb 2026 · 44.500 km</span>Rotación + balanceo</span>
+            <span class="where">Sede Av. Boyacá</span>
+          </div>
+          <div class="hist-item">
+            <span class="check">✓</span>
+            <span><span class="lbl">28 nov 2025 · 39.800 km</span>Cambio 2 llantas delanteras</span>
+            <span class="where">Sede Av. Boyacá</span>
+          </div>
+          <div class="hist-item">
+            <span class="check">✓</span>
+            <span><span class="lbl">15 ago 2025 · 34.200 km</span>Alineación + calibración</span>
+            <span class="where">Sede Calle 80</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================== -->
+    <!-- 4. COTIZADOR -->
+    <!-- ================================================== -->
+    <section class="screen" id="scr-cotizador">
+      <div class="hero">
+        <div class="row">
+          <div>
+            <h1>Cotizador</h1>
+            <div class="sub">Encuentra la llanta correcta en segundos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="card">
+          <div class="seg">
+            <button class="on" id="seg-veh" onclick="segMode('veh')">Mi vehículo</button>
+            <button id="seg-man" onclick="segMode('man')">Ingresar medida</button>
+          </div>
+
+          <div id="mode-veh">
+            <div class="field">
+              <label>Selecciona tu vehículo</label>
+              <select id="sel-veh" onchange="quoteReady()">
+                <option value="">— Elige un vehículo —</option>
+                <option value="mazda">Mazda 3 Touring · ABC 123 (205/60 R16)</option>
+                <option value="duster">Renault Duster · GHJ 456 (215/65 R16)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="mode-man" style="display:none;">
+            <div class="field">
+              <label>Marca</label>
+              <input type="text" placeholder="Ej: Chevrolet" id="man-marca">
+            </div>
+            <div class="field">
+              <label>Modelo</label>
+              <input type="text" placeholder="Ej: Onix 2022" id="man-modelo">
+            </div>
+            <div class="field">
+              <label>Medida de la llanta</label>
+              <input type="text" placeholder="Ej: 185/65 R15 (está en el costado de la llanta)" id="man-medida">
+            </div>
+          </div>
+
+          <button class="btn btn-accent btn-block" onclick="runQuote()">Ver precios</button>
+        </div>
+
+        <div id="quote-empty" class="empty-hint">
+          Elige tu vehículo o escribe la medida de la llanta y te mostramos precios con descuento exclusivo de la app.
+        </div>
+
+        <div id="quote-results" style="display:none;">
+          <div class="section-title">Compatibles con tu Mazda 3 · 205/60 R16</div>
+
+          <div class="prod">
+            <span class="img"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></span>
+            <div style="flex:1;">
+              <b>Michelin Primacy 4</b>
+              <p class="spec">205/60 R16 · Garantía 5 años · Instalación incluida</p>
+              <div class="prices">
+                <span class="old">$ 620.000</span>
+                <span class="new">$ 527.000</span>
+                <span class="badge-app">Precio app</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="prod">
+            <span class="img"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></span>
+            <div style="flex:1;">
+              <b>Bridgestone Turanza T005</b>
+              <p class="spec">205/60 R16 · Garantía 5 años · Instalación incluida</p>
+              <div class="prices">
+                <span class="old">$ 545.000</span>
+                <span class="new">$ 463.000</span>
+                <span class="badge-app">Precio app</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="prod">
+            <span class="img"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#12263f" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></span>
+            <div style="flex:1;">
+              <b>Hankook Kinergy Eco 2</b>
+              <p class="spec">205/60 R16 · Garantía 3 años · Instalación incluida</p>
+              <div class="prices">
+                <span class="new">$ 389.000</span>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-wa" onclick="toast('Mockup: abre WhatsApp con tu cotización lista 📲')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-2-1.2 7.4 7.4 0 01-1.4-1.7c-.1-.2 0-.4.1-.5l.4-.4c.1-.2.2-.3.3-.5s0-.4 0-.5-.6-1.5-.8-2-.4-.5-.6-.5h-.5a1 1 0 00-.7.3 2.9 2.9 0 00-.9 2.1 5 5 0 001.1 2.7 11.3 11.3 0 004.3 3.8 14 14 0 001.4.5 3.4 3.4 0 001.6.1 2.6 2.6 0 001.7-1.2 2.1 2.1 0 00.1-1.2c0-.1-.2-.2-.5-.3z"/></svg>
+            Continuar por WhatsApp
+          </button>
+          <p class="empty-hint" style="padding-top:10px;">Un asesor te confirma disponibilidad, agenda el montaje y cierras la compra por WhatsApp.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================== -->
+    <!-- 5. PERFIL / CUENTA -->
+    <!-- ================================================== -->
+    <section class="screen" id="scr-perfil">
+      <div class="hero">
+        <div class="row">
+          <div>
+            <h1>Mi cuenta</h1>
+            <div class="sub">Datos, compras y puntos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="card profile-head">
+          <span class="avatar">CR</span>
+          <div>
+            <b style="font-size:16px;">Carlos Ramírez</b>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:2px;">carlos.ramirez@gmail.com<br>Cel: 310 456 7890 · Bogotá</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="toast('Mockup: editar datos')">Editar</button>
+        </div>
+
+        <div class="points-card">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffb35c" stroke-width="1.8"><circle cx="12" cy="8" r="5.5"/><path d="M8.5 12.5L7 22l5-3 5 3-1.5-9.5"/></svg>
+          <div>
+            <div class="num">2.450</div>
+            <div class="lbl">Puntos LlantaPro · vencen 31 dic</div>
+          </div>
+          <button class="btn btn-accent btn-sm" onclick="toast('2.450 pts = $24.500 de descuento en tu próxima compra')">Redimir</button>
+        </div>
+
+        <div class="section-title">Historial de compras <a onclick="toast('Mockup: historial completo')">Ver todo</a></div>
+        <div class="card" style="padding:6px 16px;">
+          <div class="hist-item">
+            <span class="check">🛞</span>
+            <span><span class="lbl">28 nov 2025 · Pedido #4531</span>2 llantas Bridgestone 205/60 R16</span>
+            <span class="where">$ 926.000<br>+920 pts</span>
+          </div>
+          <div class="hist-item">
+            <span class="check">🔧</span>
+            <span><span class="lbl">15 ago 2025 · Pedido #4102</span>Alineación + balanceo</span>
+            <span class="where">$ 95.000<br>+95 pts</span>
+          </div>
+          <div class="hist-item">
+            <span class="check">🛞</span>
+            <span><span class="lbl">2 mar 2025 · Pedido #3877</span>4 válvulas + calibración nitrógeno</span>
+            <span class="where">$ 68.000<br>+68 pts</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toggle-row">
+            <span>Cuenta empresarial (taller / flota)<br><span style="font-size:11.5px;font-weight:400;color:var(--muted);">Vista demo del mockup</span></span>
+            <label class="switch">
+              <input type="checkbox" id="biz-toggle" onchange="toggleBiz()">
+              <span class="track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="biz-block" id="biz-block">
+          <div class="section-title">Mi empresa · Transportes La Sabana S.A.S.</div>
+          <div class="card">
+            <b style="font-size:14px;">Estado de cartera</b>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:4px;">Cupo de crédito: $ 20.000.000 · Usado: $ 7.600.000</p>
+            <div class="cartera-bar"><i></i></div>
+            <p style="font-size:12px;margin-top:8px;color:var(--warn);font-weight:700;">⚠ Factura #F-2210 por $ 2.100.000 vence el 18 de julio</p>
+            <button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="toast('Mockup: descarga el estado de cuenta en PDF')">Ver estado de cuenta</button>
+          </div>
+          <div class="card">
+            <b style="font-size:14px;">Pedidos recurrentes</b>
+            <div class="hist-item" style="margin-top:6px;">
+              <span class="check">↻</span>
+              <span><span class="lbl">Cada 30 días · Próximo: 1 ago</span>8 llantas 215/75 R17.5 (flota)</span>
+              <span class="where">Activo</span>
+            </div>
+            <div class="hist-item">
+              <span class="check">↻</span>
+              <span><span class="lbl">Cada 15 días · Próximo: 18 jul</span>Kit válvulas + parches</span>
+              <span class="where">Activo</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="empty-hint">LlantaPro v1.0 (mockup) · Hecho para rodar seguro 🇨🇴</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- FAB WhatsApp: visible en todas las pantallas -->
+  <button class="fab-wa" onclick="toast('Mockup: abre chat de WhatsApp con un asesor 📲')" title="Escríbenos por WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-2-1.2 7.4 7.4 0 01-1.4-1.7c-.1-.2 0-.4.1-.5l.4-.4c.1-.2.2-.3.3-.5s0-.4 0-.5-.6-1.5-.8-2-.4-.5-.6-.5h-.5a1 1 0 00-.7.3 2.9 2.9 0 00-.9 2.1 5 5 0 001.1 2.7 11.3 11.3 0 004.3 3.8 14 14 0 001.4.5 3.4 3.4 0 001.6.1 2.6 2.6 0 001.7-1.2 2.1 2.1 0 00.1-1.2c0-.1-.2-.2-.5-.3z"/></svg>
+  </button>
+
+  <!-- Tab bar -->
+  <nav class="tabbar">
+    <button class="tab active" data-scr="home" onclick="go('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5M5.5 9v11h13V9"/></svg>
+      Inicio
+    </button>
+    <button class="tab" data-scr="vehiculos" onclick="go('vehiculos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l1.5-4.5A2 2 0 018.4 6h7.2a2 2 0 011.9 1.5L19 12M5 12h14M5 12a2 2 0 00-2 2v3h2m14-5a2 2 0 012 2v3h-2m-14 0v2h3v-2m11 0v2h-3v-2m3 0H8"/></svg>
+      Vehículos
+    </button>
+    <button class="tab" data-scr="recordatorios" onclick="go('recordatorios')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>
+      Recordatorios
+    </button>
+    <button class="tab" data-scr="cotizador" onclick="go('cotizador')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></svg>
+      Cotizar
+    </button>
+    <button class="tab" data-scr="perfil" onclick="go('perfil')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      Perfil
+    </button>
+  </nav>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  /* ---------- Navegación entre pantallas ---------- */
+  function go(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('scr-' + name).classList.add('active');
+    // el detalle de vehículo mantiene resaltada la pestaña Vehículos
+    const tabName = name === 'vehiculo-detalle' ? 'vehiculos' : name;
+    document.querySelectorAll('.tab').forEach(t =>
+      t.classList.toggle('active', t.dataset.scr === tabName));
+    document.getElementById('scr-' + name).scrollTop = 0;
+  }
+  function openVehiculo() { go('vehiculo-detalle'); }
+
+  /* ---------- Notificación push simulada ---------- */
+  const push = document.getElementById('push');
+  let pushTimer;
+  function showPush() {
+    push.classList.add('show');
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(dismissPush, 6000);
+  }
+  function dismissPush() { push.classList.remove('show'); }
+  setTimeout(showPush, 1800); // aparece sola al abrir la app
+
+  /* ---------- Toast ---------- */
+  const toastEl = document.getElementById('toast');
+  let toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  /* ---------- Kilometraje editable ---------- */
+  let editingKm = false;
+  function toggleKm() {
+    const disp = document.getElementById('km-display');
+    const input = document.getElementById('km-input');
+    const btn = document.getElementById('km-btn');
+    editingKm = !editingKm;
+    if (editingKm) {
+      disp.style.display = 'none';
+      input.style.display = 'block';
+      input.focus();
+      btn.textContent = '✔ Guardar';
+    } else {
+      const val = parseInt(input.value || '0', 10);
+      disp.textContent = val.toLocaleString('es-CO') + ' km';
+      disp.style.display = 'block';
+      input.style.display = 'none';
+      btn.textContent = '✏️ Actualizar';
+      toast('Kilometraje actualizado ✔');
+    }
+  }
+
+  /* ---------- Recordatorios: marcar como hecho ---------- */
+  function markDone(id) {
+    const item = document.getElementById(id);
+    if (!item || item.classList.contains('done')) return;
+    item.classList.add('done');
+    item.querySelectorAll('.btns .btn').forEach(b => b.disabled = true);
+    const title = item.querySelector('b').textContent;
+    const hist = document.getElementById('historial');
+    const row = document.createElement('div');
+    row.className = 'hist-item';
+    row.innerHTML = '<span class="check">✓</span><span><span class="lbl">Hoy · registrado por ti</span>' +
+      title + '</span><span class="where">Manual</span>';
+    hist.prepend(row);
+    toast('¡Listo! Lo pasamos a tu historial ✔');
+  }
+
+  /* ---------- Cuenta empresarial (demo) ---------- */
+  function toggleBiz() {
+    const on = document.getElementById('biz-toggle').checked;
+    document.getElementById('biz-block').classList.toggle('show', on);
+    if (on) toast('Vista empresarial activada 🏭');
+  }
+
+  /* ---------- Cotizador ---------- */
+  function segMode(mode) {
+    document.getElementById('seg-veh').classList.toggle('on', mode === 'veh');
+    document.getElementById('seg-man').classList.toggle('on', mode === 'man');
+    document.getElementById('mode-veh').style.display = mode === 'veh' ? 'block' : 'none';
+    document.getElementById('mode-man').style.display = mode === 'man' ? 'block' : 'none';
+  }
+  function quoteReady() { /* habilitado siempre en el mockup */ }
+  function runQuote() {
+    const usingVeh = document.getElementById('seg-veh').classList.contains('on');
+    if (usingVeh && !document.getElementById('sel-veh').value) {
+      toast('Elige primero un vehículo 🙂');
+      return;
+    }
+    if (!usingVeh && !document.getElementById('man-medida').value.trim()) {
+      toast('Escribe la medida de la llanta 🙂');
+      return;
+    }
+    document.getElementById('quote-empty').style.display = 'none';
+    document.getElementById('quote-results').style.display = 'block';
+  }
+</script>
+</body>
+</html>
